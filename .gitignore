@@ -7,3 +7,7 @@ instance/
 env/
 venv/
 .vscode/
+
+# Ignorar atividades e arquivos antigos
+"Atividade- Curso/"
+caixaeletronicov2.py
