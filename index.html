@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PY Bank | Banco Digital</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ====================================================
+           ESTILOS GERAIS
+        ==================================================== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0f1e;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ====================================================
+           PÁGINAS (login, cadastro, dashboard)
+        ==================================================== */
+        .page { display: none; }
+        .page.ativa { display: block; }
+
+        /* ====================================================
+           LAYOUT DO LOGIN / CADASTRO
+        ==================================================== */
+        .auth-wrapper {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .auth-banner {
+            background: linear-gradient(160deg, #1a237e 0%, #0d47a1 60%, #006064 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+        }
+        .auth-banner .logo {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+        .auth-banner .logo span { color: #82b1ff; }
+        .auth-banner p {
+            color: rgba(255,255,255,0.7);
+            font-size: 16px;
+            line-height: 1.7;
+            max-width: 340px;
+            margin-bottom: 40px;
+        }
+        .feature-list { list-style: none; }
+        .feature-list li {
+            color: rgba(255,255,255,0.85);
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 15px;
+        }
+        .feature-list li::before {
+            content: '✓';
+            background: rgba(255,255,255,0.15);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .auth-form-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0d1424;
+            padding: 40px;
+        }
+        .auth-form {
+            width: 100%;
+            max-width: 380px;
+        }
+        .auth-form h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .auth-form .subtitulo {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 36px;
+        }
+
+        .campo { margin-bottom: 18px; }
+        .campo label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 7px;
+        }
+        .campo input, .campo select {
+            width: 100%;
+            padding: 13px 15px;
+            background: #1a2640;
+            border: 1px solid #2d3f5e;
+            border-radius: 10px;
+            color: #e2e8f0;
+            font-size: 15px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+        .campo input:focus, .campo select:focus {
+            border-color: #3b82f6;
+            background: #1e2f4d;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 4px;
+        }
+        .btn-primario {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-primario:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+        .link-trocar {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 13px;
+            color: #64748b;
+        }
+        .link-trocar a {
+            color: #3b82f6;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .link-trocar a:hover { text-decoration: underline; }
+
+        .msg-erro { color: #ef4444; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+        .msg-ok   { color: #22c55e; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+
+        /* ====================================================
+           DASHBOARD
+        ==================================================== */
+        #dashboard {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 60px 1fr;
+        }
+
+        .topbar {
+            grid-column: 1 / -1;
+            background: #0d1424;
+            border-bottom: 1px solid #1e2d45;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+        }
+        .topbar .logo { font-size: 18px; font-weight: 700; }
+        .topbar .logo span { color: #3b82f6; }
+        .topbar-right { display: flex; align-items: center; gap: 16px; }
+        .topbar-right span { font-size: 14px; color: #94a3b8; }
+        .btn-sair {
+            background: transparent;
+            border: 1px solid #2d3f5e;
+            color: #94a3b8;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-sair:hover { border-color: #ef4444; color: #ef4444; }
+
+        .sidebar {
+            background: #0d1424;
+            border-right: 1px solid #1e2d45;
+            padding: 28px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-item {
+            padding: 11px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.18s;
+            margin-bottom: 2px;
+        }
+        .sidebar-item:hover { background: #1a2640; color: #e2e8f0; }
+        .sidebar-item.ativo { background: #1e3a6e; color: #93c5fd; }
+
+        .conteudo {
+            padding: 32px 36px;
+            overflow-y: auto;
+        }
+
+        .aba-dashboard { display: none; }
+        .aba-dashboard.ativa { display: block; }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 36px;
+        }
+        .card-info {
+            background: #0d1424;
+            border: 1px solid #1e2d45;
+            border-radius: 14px;
+            padding: 22px 24px;
+            transition: border-color 0.2s;
+        }
+        .card-info:hover { border-color: #2d4a7a; }
+        .card-info .rotulo {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .card-info .valor {
+            font-size: 26px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+            letter-spacing: -0.5px;
+        }
+        .card-info .valor.verde { color: #22c55e; }
+        .card-info .valor.vermelho { color: #f87171; }
+        .botoes-card { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-card {
+            padding: 8px 14px;
+            border: 1px solid #2d3f5e;
+            background: transparent;
+            color: #94a3b8;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+        .btn-card:hover { background: #1a2640; color: #e2e8f0; border-color: #3b82f6; }
+        .btn-card-primary { background: #2563eb; color: white; border: none; }
+        .btn-card-primary:hover { background: #1d4ed8; }
+
+        .titulo-secao {
+            font-size: 16px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 16px;
+        }
+        .tabela-wrapper {
+            background: #0d1424;
+            border: 1px solid #1e2d45;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left;
+            padding: 14px 20px;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #4a6080;
+            font-weight: 600;
+            border-bottom: 1px solid #1e2d45;
+        }
+        td {
+            padding: 15px 20px;
+            font-size: 14px;
+            border-bottom: 1px solid #111d30;
+            color: #cbd5e1;
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #101b2e; }
+        td.credito { color: #22c55e; font-weight: 600; }
+        td.debito  { color: #f87171; font-weight: 600; }
+        td.cartao  { color: #fbbf24; font-weight: 600; }
+
+        /* ====================================================
+           MODAL
+        ==================================================== */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(3px);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .overlay.aberto { display: flex; }
+        .modal {
+            background: #0d1424;
+            border: 1px solid #2d3f5e;
+            border-radius: 18px;
+            padding: 32px;
+            width: 100%;
+            max-width: 420px;
+        }
+        .modal h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+        .modal-botoes { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-secundario {
+            flex: 1;
+            background: transparent;
+            border: 1px solid #2d3f5e;
+            color: #94a3b8;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-secundario:hover { background: #1a2640; }
+        .btn-confirmar {
+            flex: 1;
+            background: #2563eb;
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-confirmar:hover { background: #1d4ed8; }
+
+        .campo-modal { margin-bottom: 16px; }
+        .campo-modal label { display: block; font-size: 13px; color: #64748b; margin-bottom: 7px; }
+        .campo-modal input, .campo-modal select {
+            width: 100%; padding: 12px 14px;
+            background: #1a2640; border: 1px solid #2d3f5e;
+            border-radius: 9px; color: #e2e8f0; font-size: 15px; outline: none;
+        }
+
+        .sem-dados { text-align: center; color: #3d5070; padding: 40px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <!-- PÁGINA: LOGIN -->
+    <div id="pag-login" class="page ativa">
+        <div class="auth-wrapper">
+            <div class="auth-banner">
+                <div class="logo">PY<span>Bank</span></div>
+                <p>O banco digital que entende você. Simples, rápido e totalmente seguro.</p>
+                <ul class="feature-list">
+                    <li>Controle total do seu cartão</li>
+                    <li>Investimentos inteligentes</li>
+                    <li>Empréstimos com as melhores taxas</li>
+                </ul>
+            </div>
+            <div class="auth-form-wrapper">
+                <div class="auth-form">
+                    <h2>Bem-vindo de volta</h2>
+                    <p class="subtitulo">Acesse sua conta para gerenciar seu dinheiro</p>
+                    <div class="campo">
+                        <label>Número da Conta</label>
+                        <input type="text" id="l-conta" placeholder="Ex: 10001">
+                    </div>
+                    <div class="campo">
+                        <label>Senha</label>
+                        <input type="password" id="l-senha" placeholder="••••••••">
+                    </div>
+                    <button class="btn btn-primario" onclick="fazerLogin()">Entrar</button>
+                    <p id="msg-login" class="msg-erro"></p>
+                    <div class="link-trocar">Ainda não é cliente? <a onclick="trocarPara('pag-cadastro')">Abra sua conta</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA: CADASTRO -->
+    <div id="pag-cadastro" class="page">
+        <div class="auth-wrapper">
+            <div class="auth-banner">
+                <div class="logo">PY<span>Bank</span></div>
+                <p>Abra sua conta em minutos e comece a investir no seu futuro.</p>
+            </div>
+            <div class="auth-form-wrapper">
+                <div class="auth-form">
+                    <h2>Criar conta</h2>
+                    <p class="subtitulo">Preencha seus dados para começar</p>
+                    <div class="campo">
+                        <label>Nome Completo</label>
+                        <input type="text" id="c-nome" placeholder="Nome Sobrenome">
+                    </div>
+                    <div class="campo">
+                        <label>CPF</label>
+                        <input type="text" id="c-cpf" placeholder="000.000.000-00">
+                    </div>
+                    <div class="campo">
+                        <label>Senha</label>
+                        <input type="password" id="c-senha" placeholder="Crie uma senha forte">
+                    </div>
+                    <button class="btn btn-primario" onclick="fazerCadastro()">Criar conta</button>
+                    <p id="msg-cadastro-erro" class="msg-erro"></p>
+                    <p id="msg-cadastro-ok" class="msg-ok"></p>
+                    <div class="link-trocar">Já tem conta? <a onclick="trocarPara('pag-login')">Faça login</a></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PÁGINA: DASHBOARD -->
+    <div id="dashboard" class="page">
+        <div class="topbar">
+            <div class="logo">PY<span>Bank</span></div>
+            <div class="topbar-right">
+                <span id="txt-nome-user">—</span>
+                <button class="btn-sair" onclick="sair()">Sair</button>
+            </div>
+        </div>
+        <div class="sidebar">
+            <div class="sidebar-item ativo" onclick="trocarAba('aba-home', this)">Dashboard</div>
+            <div class="sidebar-item" onclick="trocarAba('aba-cartao', this)">Cartão de Crédito</div>
+            <div class="sidebar-item" onclick="trocarAba('aba-investimento', this)">Investimentos</div>
+            <div class="sidebar-item" onclick="trocarAba('aba-emprestimo', this)">Empréstimos</div>
+        </div>
+
+        <div class="conteudo">
+            <!-- ABA: DASHBOARD PRINCIPAL -->
+            <div id="aba-home" class="aba-dashboard ativa">
+                <div class="cards-grid">
+                    <div class="card-info">
+                        <div class="rotulo">Saldo na Conta</div>
+                        <div class="valor verde" id="txt-saldo">R$ 0,00</div>
+                        <div class="botoes-card">
+                            <button class="btn-card" onclick="abrirModal('deposito')">Depositar</button>
+                            <button class="btn-card" onclick="abrirModal('saque')">Sacar</button>
+                            <button class="btn-card" onclick="abrirModal('transferencia')">PIX</button>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="rotulo">Número da Conta</div>
+                        <div class="valor" id="txt-conta">—</div>
+                        <p style="font-size: 12px; color: #64748b;">Agência: 0001 • CPF: <span id="txt-cpf">—</span></p>
+                    </div>
+                </div>
+                <div class="titulo-secao">Extrato Recente</div>
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead><tr><th>Data</th><th>Descrição</th><th>Valor</th></tr></thead>
+                        <tbody id="tbody-extrato"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ABA: CARTÃO DE CRÉDITO -->
+            <div id="aba-cartao" class="aba-dashboard">
+                <div class="cards-grid">
+                    <div class="card-info">
+                        <div class="rotulo">Limite Disponível</div>
+                        <div class="valor verde" id="txt-cartao-limite">R$ 0,00</div>
+                    </div>
+                    <div class="card-info">
+                        <div class="rotulo">Fatura Atual</div>
+                        <div class="valor vermelho" id="txt-cartao-usado">R$ 0,00</div>
+                        <div class="botoes-card">
+                            <button class="btn-card-primary btn" onclick="pagarFatura()">Pagar Fatura</button>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <button class="btn btn-primario" onclick="abrirModal('compra_cartao')">Simular Compra</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: INVESTIMENTOS -->
+            <div id="aba-investimento" class="aba-dashboard">
+                <div class="cards-grid">
+                    <div class="card-info">
+                        <div class="rotulo">CDB Pós-Fixado</div>
+                        <div class="valor" id="txt-inv-cdb">R$ 0,00</div>
+                        <div class="botoes-card">
+                            <button class="btn-card" onclick="abrirModalInvest('aplicar', 'CDB')">Aplicar</button>
+                            <button class="btn-card" onclick="abrirModalInvest('resgatar', 'CDB')">Resgatar</button>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="rotulo">LCI Isento</div>
+                        <div class="valor" id="txt-inv-lci">R$ 0,00</div>
+                        <div class="botoes-card">
+                            <button class="btn-card" onclick="abrirModalInvest('aplicar', 'LCI')">Aplicar</button>
+                            <button class="btn-card" onclick="abrirModalInvest('resgatar', 'LCI')">Resgatar</button>
+                        </div>
+                    </div>
+                    <div class="card-info">
+                        <div class="rotulo">Tesouro Direto</div>
+                        <div class="valor" id="txt-inv-tesouro">R$ 0,00</div>
+                        <div class="botoes-card">
+                            <button class="btn-card" onclick="abrirModalInvest('aplicar', 'Tesouro')">Aplicar</button>
+                            <button class="btn-card" onclick="abrirModalInvest('resgatar', 'Tesouro')">Resgatar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: EMPRÉSTIMOS -->
+            <div id="aba-emprestimo" class="aba-dashboard">
+                <div class="card-info" style="max-width: 600px;">
+                    <div id="status-emprestimo">
+                        <p style="color: #64748b;">Você não possui empréstimos ativos no momento.</p>
+                        <br>
+                        <button class="btn btn-primario" onclick="abrirModal('contratar_emprestimo')">Solicitar Empréstimo</button>
+                    </div>
+                    <div id="info-emprestimo-ativo" style="display: none;">
+                        <div class="rotulo">Valor Contratado</div>
+                        <div class="valor" id="txt-emp-valor">R$ 0,00</div>
+                        <p id="txt-emp-parcelas" style="color: #64748b; margin-bottom: 20px;">Parcelas: 0/0</p>
+                        <button class="btn btn-primario" onclick="pagarParcela()">Pagar Próxima Parcela</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL GLOBAL -->
+    <div id="overlay-modal" class="overlay">
+        <div class="modal">
+            <h3 id="modal-titulo">Operação</h3>
+            <div id="campo-destino" class="campo-modal" style="display:none;">
+                <label>Conta de Destino</label>
+                <input type="text" id="m-destino" placeholder="00000">
+            </div>
+            <div id="campo-desc" class="campo-modal" style="display:none;">
+                <label>Descrição da Compra</label>
+                <input type="text" id="m-desc" placeholder="Ex: Mercado">
+            </div>
+            <div id="campo-parcelas" class="campo-modal" style="display:none;">
+                <label>Número de Parcelas</label>
+                <select id="m-parcelas">
+                    <option value="6">6x</option><option value="12" selected>12x</option>
+                    <option value="24">24x</option><option value="48">48x</option>
+                </select>
+            </div>
+            <div class="campo-modal">
+                <label id="label-valor">Valor (R$)</label>
+                <input type="number" id="m-valor" placeholder="0,00" step="0.01">
+            </div>
+            <p id="msg-modal" class="msg-erro"></p>
+            <div class="modal-botoes">
+                <button class="btn-secundario" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-confirmar" id="btn-modal-confirmar" onclick="executarAcao()">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('pybank_token');
+        let user = null;
+        let opAtual = '';
+        let invProd = '';
+        let invAcao = '';
+
+        window.onload = () => { if (token) carregarDados(); };
+
+        function trocarPara(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('ativa'));
+            document.getElementById(id).classList.add('ativa');
+        }
+
+        function trocarAba(abaId, el) {
+            document.querySelectorAll('.aba-dashboard').forEach(a => a.classList.remove('ativa'));
+            document.querySelectorAll('.sidebar-item').forEach(s => s.classList.remove('ativo'));
+            document.getElementById(abaId).classList.add('ativa');
+            el.classList.add('ativo');
+        }
+
+        async function carregarDados() {
+            const res = await fetch('/api/dados', { headers: { 'Authorization': `Bearer ${token}` } });
+            if (res.status === 401) return sair();
+            const data = await res.json();
+            if (data.success) { 
+                user = data.user; 
+                atualizarUI(); 
+                trocarPara('dashboard'); 
+            } else {
+                sair(); // Se falhar por qualquer motivo, desloga
+            }
+        }
+
+        function atualizarUI() {
+            document.getElementById('txt-nome-user').textContent = user.nome.split(' ')[0];
+            document.getElementById('txt-saldo').textContent = formatar(user.saldo);
+            document.getElementById('txt-conta').textContent = user.conta;
+            document.getElementById('txt-cpf').textContent = user.cpf;
+            
+            // Extrato
+            const tbody = document.getElementById('tbody-extrato');
+            tbody.innerHTML = user.extrato.length ? user.extrato.map(t => `
+                <tr><td>${t.data}</td><td>${t.desc}</td><td class="${t.tipo}">${t.valor >= 0 ? '+' : ''}${formatar(t.valor)}</td></tr>
+            `).join('') : '<tr><td colspan="3" class="sem-dados">Sem movimentações.</td></tr>';
+
+            // Cartão
+            document.getElementById('txt-cartao-limite').textContent = formatar(user.cartao.limite - user.cartao.usado);
+            document.getElementById('txt-cartao-usado').textContent = formatar(user.cartao.usado);
+
+            // Investimentos
+            document.getElementById('txt-inv-cdb').textContent = formatar(user.investimentos.CDB);
+            document.getElementById('txt-inv-lci').textContent = formatar(user.investimentos.LCI);
+            document.getElementById('txt-inv-tesouro').textContent = formatar(user.investimentos.Tesouro);
+
+            // Empréstimo
+            const ativo = user.emprestimo.valor > 0;
+            document.getElementById('status-emprestimo').style.display = ativo ? 'none' : 'block';
+            document.getElementById('info-emprestimo-ativo').style.display = ativo ? 'block' : 'none';
+            if(ativo) {
+                document.getElementById('txt-emp-valor').textContent = formatar(user.emprestimo.valor);
+                document.getElementById('txt-emp-parcelas').textContent = `Parcelas: ${user.emprestimo.pagas}/${user.emprestimo.parcelas} (Total: ${formatar(user.emprestimo.total)})`;
+            }
+        }
+
+        function formatar(v) { return `R$ ${Math.abs(v).toFixed(2).replace('.', ',')}`; }
+
+        async function fazerLogin() {
+            const res = await fetch('/api/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ conta: document.getElementById('l-conta').value, senha: document.getElementById('l-senha').value })
+            });
+            const data = await res.json();
+            if (data.success) { localStorage.setItem('pybank_token', data.token); token = data.token; user = data.user; atualizarUI(); trocarPara('dashboard'); }
+            else document.getElementById('msg-login').textContent = data.message;
+        }
+
+        async function fazerCadastro() {
+            const res = await fetch('/api/cadastrar', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nome: document.getElementById('c-nome').value, cpf: document.getElementById('c-cpf').value, senha: document.getElementById('c-senha').value })
+            });
+            const data = await res.json();
+            if (data.success) { document.getElementById('msg-cadastro-ok').textContent = data.message; }
+            else document.getElementById('msg-cadastro-erro').textContent = data.message;
+        }
+
+        function sair() { 
+            localStorage.removeItem('pybank_token'); 
+            token = null;
+            user = null;
+            location.href = '/'; // Redireciona para a raiz (login)
+        }
+
+        function abrirModal(tipo) {
+            opAtual = tipo;
+            document.getElementById('modal-titulo').textContent = tipo.replace('_', ' ').toUpperCase();
+            document.getElementById('campo-destino').style.display = tipo === 'transferencia' ? 'block' : 'none';
+            document.getElementById('campo-desc').style.display = tipo === 'compra_cartao' ? 'block' : 'none';
+            document.getElementById('campo-parcelas').style.display = tipo === 'contratar_emprestimo' ? 'block' : 'none';
+            document.getElementById('m-valor').value = '';
+            document.getElementById('msg-modal').textContent = '';
+            document.getElementById('overlay-modal').classList.add('aberto');
+        }
+
+        function abrirModalInvest(acao, produto) {
+            invAcao = acao; invProd = produto; opAtual = 'investimento';
+            document.getElementById('modal-titulo').textContent = `${acao.toUpperCase()} EM ${produto}`;
+            document.getElementById('campo-destino').style.display = 'none';
+            document.getElementById('campo-desc').style.display = 'none';
+            document.getElementById('campo-parcelas').style.display = 'none';
+            document.getElementById('m-valor').value = '';
+            document.getElementById('overlay-modal').classList.add('aberto');
+        }
+
+        function fecharModal() { document.getElementById('overlay-modal').classList.remove('aberto'); }
+
+        async function executarAcao() {
+            const valor = parseFloat(document.getElementById('m-valor').value);
+            const destino = document.getElementById('m-destino').value;
+            const desc = document.getElementById('m-desc').value;
+            const parcelas = document.getElementById('m-parcelas').value;
+            let url = '/api/operacao', body = { tipo: opAtual, valor, destino };
+
+            if (opAtual === 'compra_cartao') { url = '/api/cartao'; body = { acao: 'compra', valor, desc }; }
+            else if (opAtual === 'investimento') { url = '/api/investimento'; body = { acao: invAcao, produto: invProd, valor }; }
+            else if (opAtual === 'contratar_emprestimo') { url = '/api/emprestimo'; body = { acao: 'contratar', valor, parcelas }; }
+
+            const res = await fetch(url, {
+                method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                body: JSON.stringify(body)
+            });
+            const data = await res.json();
+            if (data.success) { user = data.user; atualizarUI(); fecharModal(); }
+            else document.getElementById('msg-modal').textContent = data.message;
+        }
+
+        async function pagarFatura() { apiCall('/api/cartao', { acao: 'pagar_fatura' }); }
+        async function pagarParcela() { apiCall('/api/emprestimo', { acao: 'pagar_parcela' }); }
+
+        async function apiCall(url, body) {
+            const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify(body) });
+            const data = await res.json();
+            if (data.success) { user = data.user; atualizarUI(); } else alert(data.message);
+        }
+    </script>
+</body>
+</html>
